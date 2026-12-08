@@ -1,0 +1,154 @@
+{
+  "name": "turn workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "hotel-turn",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        -352,
+        -128
+      ],
+      "id": "b4e98bc3-067f-4d55-b3cb-c7b943cb223f",
+      "name": "Webhook",
+      "webhookId": "c75ef27b-01e3-444d-8d64-e44259c0ceea"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body ?? $input.first().json;\n\nconst history = Array.isArray(body.history)\n  ? body.history\n  : [];\n\nconst formattedHistory = history\n  .map((msg, i) =>\n    `${i + 1}. ${msg.role}: ${msg.text ?? msg.content ?? ''}`\n  )\n  .join('\\n');\n\nreturn [{\n  json: {\n    turn_number: body.turn_number,\n    user_text: body.user_text,\n    formatted_history: formattedHistory\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -128,
+        -128
+      ],
+      "id": "35ca4397-0519-4e58-9b56-d449b14927b9",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=Conversation History:\n{{$json.formatted_history}}\n\nCurrent Guest Message:\n{{$json.user_text}}\n\nRespond as Morgan.\nKeep responses under 3 sentences.\nAsk only one question per reply."
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        96,
+        -128
+      ],
+      "id": "c3a0c6c8-1edd-4c2e-9062-395b2b10f42d",
+      "name": "Message a model",
+      "credentials": {
+        "openAiApi": {
+          "id": "iiWkhsoe5Rhphid4",
+          "name": "CIS 391 Course"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\n\nlet aiText = '';\n\nif (typeof item.message?.content === 'string') {\n  aiText = item.message.content;\n}\nelse if (\n  Array.isArray(item.output) &&\n  item.output[0]?.content?.[0]?.text\n) {\n  aiText = item.output[0].content[0].text;\n}\nelse if (typeof item.text === 'string') {\n  aiText = item.text;\n}\nelse {\n  aiText = JSON.stringify(item);\n}\n\nreturn [{\n  json: {\n    ai_text: aiText.trim()\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        464,
+        -128
+      ],
+      "id": "5f8524df-8f11-4f36-a5b8-abdf82885694",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        640,
+        -128
+      ],
+      "id": "9d2299d5-62a1-40fd-bd1f-16e34f267662",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "26fee724-58c9-4505-a616-86521d8ad1cd",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "6aa750ede635ffae31be17ce3957d5415e994d905a791e49b936e872300a86ce"
+  },
+  "nodeGroups": [],
+  "id": "W5M2AkwKL0BjViPx",
+  "tags": []
+}
