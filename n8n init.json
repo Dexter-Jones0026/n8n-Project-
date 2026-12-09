@@ -1,0 +1,87 @@
+{
+  "name": "n8n init",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "mp36-hotel-init",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "8c225cec-a5a2-40aa-9688-d595ad7805b8",
+      "name": "Webhook",
+      "webhookId": "1999c72e-6a86-4426-a45a-8536e91d93b7"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  {\n    json: {\n      scenario_title: \"Reservations: booking a stay at the Bayfront Inn\",\n      instructions: \"You are Morgan, a reservations agent at the Bayfront Inn. Help one guest create a booking request. Stay in this role.\\n\\nRules:\\n- Use only the rooms, rates, availability and policies in the context. Never offer a room type that is sold out on a requested night.\\n- Collect: check-in date, check-out date, number of guests, room type, and any add-ons. Ask one question per reply.\\n- Check room capacity against the number of guests.\\n- Do not quote prices; say the booking summary will show the total.\\n- Never ask for card numbers or ID numbers. Use only a first name for the request.\\n- Keep replies to at most 3 sentences.\\n- If the guest says they are done, read back the request and close.\\n- On the last turn, read back the dates, room, guests, and add-ons, and say this is a request that the hotel will confirm by email.\",\n      context: \"HOTEL (fictional): Bayfront Inn, a 40-room hotel near a lake marina.\\nScenario dates: the guest is booking for March. All dates below are in March.\\n\\nROOMS AND RATES (per night, before tax)\\n- Standard Queen: sleeps 2. Sun-Thu $119, Fri-Sat $149.\\n- Double Queen: sleeps 4. Sun-Thu $139, Fri-Sat $169.\\n- Lake View King: sleeps 2. Sun-Thu $169, Fri-Sat $199.\\n- Family Suite: sleeps 6, kitchenette. Sun-Thu $229, Fri-Sat $269.\\nMarch 1 is a Sunday.\\n\\nAVAILABILITY (sold out nights)\\n- Lake View King: sold out March 13 and 14.\\n- Family Suite: sold out March 20 to 22.\\n- All other rooms available every night in March.\\n\\nADD-ONS\\n- Breakfast: $14 per guest per night.\\n- Parking: $12 per car per night.\\n- Late checkout (2 pm): $25 once, subject to availability.\\n- Pet fee: $35 per stay, dogs only, Standard Queen and Double Queen only.\\n\\nPOLICIES\\n- Check-in 3 pm, check-out 11 am.\\n- Free cancellation until 48 hours before check-in; after that, the first night is charged.\\n- Lodging tax 9% applies to room rate only.\\n- Maximum stay booked through this chat: 7 nights.\",\n      first_line_hint: \"Tell the agent your dates and how many people are staying.\",\n      max_turns: 6\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "420df0e3-c0a9-4263-b776-5021bf8a3db7",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "9129e0bc-c8a1-4fcb-b4a7-5e5586b06891",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "0cbceb1f-80c6-496d-9a54-8bbe31bde9de",
+  "meta": {
+    "instanceId": "24acb80de92a93eb43e26c07b5f7c5f6cf594ee2686e1ea463a809fc2cd509a6"
+  },
+  "nodeGroups": [],
+  "id": "jhRv1rPo8LTvlhFZ",
+  "tags": []
+}
